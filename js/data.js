@@ -22,7 +22,7 @@ window.PORTFOLIO = {
     available: true,                         // shows the "Open to opportunities" badge
     location: "Lagos, Nigeria",              // leave "" to hide
     photo: "assets/daniel-glasses.jpg",       // big photo in the About section ("" shows initials)
-    avatar: "assets/daniel-outdoor.jpg",     // small circle photo at the top ("" hides it)
+    avatar: "assets/daniel-headshot.jpg",    // small circle photo at the top ("" hides it)
     cv: "assets/Mgbeahurike-Daniel-CV.pdf",  // replace the file in assets/ when you update your CV
     bio: [
       "I'm a data analyst, data scientist and machine learning engineer who turns complex data into clear, measurable decisions. I'm a problem solver at heart and work comfortably with numbers at every level, from SQL and statistical analysis to production-ready machine learning models.",
