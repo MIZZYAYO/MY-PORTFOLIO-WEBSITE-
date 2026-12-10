@@ -1,5 +1,7 @@
 # Mgbeahurike Daniel Portfolio
 
+**Live:** https://mgbeahurike-daniel.vercel.app
+
 A static portfolio site in plain HTML, CSS and JavaScript. It needs no install and no build step.
 
 ## View it
@@ -20,11 +22,11 @@ Double-click `index.html`, or in VS Code right-click it and choose **Open with L
 The counts in the About section (projects, tracks, tools) update on their own.
 
 ## Files
-- `index.html`: page skeleton
+- `index.html`: page skeleton and the intro loading screen (the name on the loader is set here)
 - `css/style.css`: all styling (theme colours are at the top)
 - `js/data.js`: **your content**
 - `js/main.js`: builds the page, runs the card stacks and the moving background
 - `assets/`: your photo, CV and project screenshots
 
-## Publish free
-Push this folder to a GitHub repo, then go to **Settings → Pages → Deploy from branch (main)**.
+## Deploy
+Hosted on Vercel. After editing, run `npx vercel --prod` in this folder, or push to GitHub once the repo is connected to Vercel.
