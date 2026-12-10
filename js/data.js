@@ -208,7 +208,7 @@ window.PORTFOLIO = {
     {
       role: "Data Analyst",
       org: "DOKTA Health Technologies Ltd",
-      place: "Remote",
+      place: "Hybrid",
       start: "Aug 2024",
       end: "Feb 2025",
       points: [
