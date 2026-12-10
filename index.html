@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mgbeahurike Daniel | Data Analyst, Data Scientist &amp; ML Engineer</title>
+<meta name="description" content="Portfolio of Mgbeahurike Daniel: data analysis, data science and machine learning projects.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a2540'/%3E%3Ccircle cx='20' cy='42' r='6' fill='%238fd3ff'/%3E%3Ccircle cx='44' cy='22' r='6' fill='%23ff5c8a'/%3E%3Cpath d='M20 42L44 22' stroke='%238fd3ff' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="loading">
+<!-- Intro loading screen: name animates in, progress line fills, then the screen slides up -->
+<div id="loader" aria-hidden="true">
+  <div class="ld-inner">
+    <p class="ld-name"><span class="ld-word" data-text="Mgbeahurike"></span><span class="ld-word ld-first" data-text="Daniel"></span></p>
+    <div class="ld-bar"><i></i></div>
+    <div class="ld-meta"><span>Data analyst &middot; Data scientist &middot; ML engineer</span><span class="ld-pct">0%</span></div>
+  </div>
+</div>
+<script>
+(() => {
+  const L = document.getElementById("loader"), pct = L.querySelector(".ld-pct");
+  let n = 0;
+  L.querySelectorAll(".ld-word").forEach(w => {
+    w.innerHTML = [...w.dataset.text].map(ch => `<b style="--i:${n++}">${ch}</b>`).join("");
+  });
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const DURATION = still ? 300 : 1900, t0 = performance.now();
+  let loaded = document.readyState === "complete", counted = false, closed = false;
+  const close = () => {
+    if (closed) return; closed = true;
+    L.classList.add("done");
+    document.body.classList.remove("loading");
+    setTimeout(() => L.remove(), 900);
+  };
+  const tick = now => {
+    const p = Math.min(1, (now - t0) / DURATION);
+    pct.textContent = Math.round(p * 100) + "%";
+    if (p < 1) requestAnimationFrame(tick);
+    else { counted = true; if (loaded) setTimeout(close, 250); }
+  };
+  requestAnimationFrame(tick);
+  addEventListener("load", () => { loaded = true; if (counted) setTimeout(close, 250); });
+  L.addEventListener("click", close);          // click to skip
+  setTimeout(close, 6000);                      // never block the site for long
+})();
+</script>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#top" id="logo">MD<span>.</span></a>
+    <ul>
+      <li><a href="#work">Work</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="wrap" id="top">
+  <header class="hero" id="hero"></header>
+
+  <section class="sec" id="work">
+    <h2>Selected work</h2>
+    <p class="lede">Projects grouped by track. Shuffle through a stack, spread it out, or open any card for the full story.</p>
+    <div class="tracks" id="tracks"></div>
+  </section>
+
+  <section class="sec" id="about"></section>
+
+  <section class="sec" id="skills">
+    <h2>Skills and tools</h2>
+    <p class="lede">What I reach for at each stage, from raw data to a deployed model.</p>
+    <div class="skills" id="skillList"></div>
+  </section>
+
+  <section class="sec" id="experience">
+    <h2>Experience</h2>
+    <p class="lede">Where I've applied these skills.</p>
+    <div class="cols">
+      <ol class="tl" id="timeline"></ol>
+      <div class="side" id="side"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="contact"></section>
+</div>
+
+<footer id="footer"></footer>
+
+<dialog id="modal" aria-labelledby="mTitle"></dialog>
+
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

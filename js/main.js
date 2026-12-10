@@ -1,0 +1,228 @@
+/* Builds the whole page from window.PORTFOLIO (js/data.js).
+   You normally never need to edit this file. */
+(() => {
+  const D = window.PORTFOLIO;
+  const $ = s => document.querySelector(s);
+  const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const has = v => v != null && String(v).trim() !== "";
+  const { profile: P, contact: C } = D;
+
+  /* ---------- Hero ---------- */
+  $("#logo").innerHTML = `${esc(P.initials)}<span>.</span>`;
+  $("#hero").innerHTML = `
+    <div>
+      ${P.available ? `<span class="badge"><i></i>Open to opportunities</span>` : ""}
+      <h1>${esc(P.lastName)}<b>${esc(P.firstName)}</b></h1>
+      <p class="role">${esc(P.role)}</p>
+    </div>
+    <div class="intro">
+      ${has(P.avatar) ? `<span class="avatar"><img src="${esc(P.avatar)}" alt="${esc(P.firstName)} ${esc(P.lastName)}"></span>` : ""}
+      <p>${esc(P.tagline)}</p>
+      <div class="btns">
+        <a class="btn" href="#work">See my work</a>
+        ${has(P.cv) ? `<a class="btn ghost" href="${esc(P.cv)}" download>Download CV</a>` : `<a class="btn ghost" href="#contact">Get in touch</a>`}
+      </div>
+    </div>`;
+
+  /* ---------- Mini charts (decorative, seeded so they never change) ---------- */
+  const mini = (type, seedNum, W = 290, H = 70) => {
+    let s = seedNum * 9301 + 49297;
+    const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
+    const n = 12, v = Array.from({ length: n }, (_, i) => .25 + .55 * rnd() + i * .015);
+    const x = i => 6 + i * (W - 12) / (n - 1), y = a => H - 4 - a * (H - 10);
+    let out = "";
+    if (type === "bar") {
+      const bw = (W - 12) / n * .6;
+      out = v.map((a, i) => `<rect x="${x(i) - bw / 2}" y="${y(a)}" width="${bw}" height="${H - 4 - y(a)}" rx="3" fill="var(--c)" opacity="${i === n - 1 ? 1 : .45}"/>`).join("");
+    } else if (type === "scatter") {
+      out = Array.from({ length: 40 }, () => { const a = rnd(); return `<circle cx="${8 + a * (W - 16)}" cy="${y(.1 + a * .7 + (rnd() - .5) * .25)}" r="3" fill="var(--c)" opacity=".75"/>`; }).join("")
+        + `<line x1="8" y1="${y(.1)}" x2="${W - 8}" y2="${y(.8)}" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+    } else {
+      const p = v.map((a, i) => `${x(i)},${y(a)}`).join(" ");
+      out = (type === "area" ? `<polygon points="${x(0)},${H} ${p} ${x(n - 1)},${H}" fill="var(--c)" opacity=".22"/>` : "")
+        + `<polyline points="${p}" fill="none" stroke="var(--c)" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${x(n - 1)}" cy="${y(v[n - 1])}" r="4" fill="var(--c)"/>`;
+    }
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${out}</svg>`;
+  };
+
+  /* ---------- Project stacks ---------- */
+  $("#tracks").innerHTML = D.tracks.map(t => `
+    <article class="track panel" style="--c:${esc(t.color)}" data-id="${esc(t.id)}">
+      <div class="thead">
+        <h3>${esc(t.title)}<small>${esc(t.subtitle)} &middot; ${t.projects.length} project${t.projects.length === 1 ? "" : "s"}</small></h3>
+        <div class="ctrl">
+          <button class="prev" aria-label="Previous ${esc(t.title)} project">&larr;</button>
+          <button class="fan" aria-label="Spread the ${esc(t.title)} stack" aria-pressed="false">&#8801;</button>
+          <button class="next" aria-label="Next ${esc(t.title)} project">&rarr;</button>
+        </div>
+      </div>
+      <div class="deck">
+        ${t.projects.map((p, i) => `
+          <div class="card" data-i="${i}">
+            <span class="no"><span>Project ${i + 1} of ${t.projects.length}</span><span>${esc(p.year)}</span></span>
+            <h4>${esc(p.title)}</h4>
+            ${has(p.context) ? `<span class="ctx">${esc(p.context)}</span>` : ""}
+            <p>${esc(p.summary)}</p>
+            <div class="chips">${(p.tools || []).slice(0, 3).map(k => `<span>${esc(k)}</span>`).join("")}</div>
+            <div class="cardlinks"><button class="more" data-i="${i}">View project &rarr;</button>${has(p.links?.live) ? `<a href="${esc(p.links.live)}" target="_blank" rel="noopener">Live demo &nearr;</a>` : ""}${has(p.links?.github) ? `<a href="${esc(p.links.github)}" target="_blank" rel="noopener">Code &nearr;</a>` : ""}</div>
+            <div class="viz${has(p.image) ? " shot" : ""}">${has(p.image) ? `<img src="${esc(p.image)}" alt="" loading="lazy">` : mini(p.chart, i + t.id.length * 7)}</div>
+          </div>`).join("")}
+      </div>
+      <p class="hint">Click the top card to shuffle, or spread the stack</p>
+    </article>`).join("");
+
+  document.querySelectorAll(".track").forEach(sec => {
+    const track = D.tracks.find(t => t.id === sec.dataset.id);
+    const cards = [...sec.querySelectorAll(".card")];
+    const fanBtn = sec.querySelector(".fan");
+    let order = cards.map((_, i) => i), fan = false;
+    const lay = () => {
+      const n = order.length, mid = (n - 1) / 2;
+      const ang = Math.min(9, 40 / Math.max(1, n - 1)), off = Math.min(46, 180 / Math.max(1, n - 1));
+      order.forEach((ci, pos) => {
+        const c = cards[ci];
+        c.style.zIndex = n - pos;
+        c.style.transform = fan
+          ? `translateX(${(pos - mid) * -off}px) rotate(${(pos - mid) * -ang}deg)`
+          : `translate(${Math.min(pos, 4) * 12}px,${Math.min(pos, 4) * -12}px) rotate(${Math.min(pos, 4) * 2.5}deg) scale(${1 - Math.min(pos, 4) * .04})`;
+        c.style.opacity = fan ? 1 : Math.max(0, 1 - pos * .18);
+        c.setAttribute("aria-hidden", !fan && pos > 0);
+      });
+    };
+    const setFan = f => { fan = f; fanBtn.classList.toggle("on", f); fanBtn.setAttribute("aria-pressed", f); lay(); };
+    const next = () => { order.push(order.shift()); lay(); };
+    const prev = () => { order.unshift(order.pop()); lay(); };
+    cards.forEach((c, i) => c.addEventListener("click", e => {
+      if (e.target.closest("a")) return;
+      if (e.target.closest(".more")) { openProject(track, i); return; }
+      if (fan) { order = [i, ...order.filter(o => o !== i)]; setFan(false); }
+      else if (order[0] === i) next();
+    }));
+    sec.querySelector(".next").onclick = next;
+    sec.querySelector(".prev").onclick = prev;
+    fanBtn.onclick = () => setFan(!fan);
+    lay();
+  });
+
+  /* ---------- Project details modal ---------- */
+  const modal = $("#modal");
+  const linkNames = { github: "View code", live: "Live demo", article: "Read write-up" };
+  function openProject(t, i) {
+    const p = t.projects[i];
+    const steps = [["The problem", p.problem], ["My approach", p.approach], ["The result", p.result]].filter(s => has(s[1]));
+    const links = Object.entries(p.links || {}).filter(([, u]) => has(u));
+    modal.style.setProperty("--c", t.color);
+    modal.innerHTML = `
+      <div class="mbody">
+        <div class="mtop">
+          <div><span class="no">${esc(t.title)} &middot; ${esc(p.year)}</span><h3 id="mTitle">${esc(p.title)}</h3>${has(p.context) ? `<span class="ctx">${esc(p.context)}</span>` : ""}</div>
+          <button class="close" aria-label="Close">&times;</button>
+        </div>
+        ${has(p.image) ? `<div class="mimg"><img src="${esc(p.image)}" alt="Screenshot of ${esc(p.title)}"></div>` : `<div class="mviz">${mini(p.chart, i + t.id.length * 7, 640, 120)}</div>`}
+        <div class="chips">${(p.tools || []).map(k => `<span>${esc(k)}</span>`).join("")}</div>
+        <div class="steps">${steps.map(([h, b]) => `<div><h5>${h}</h5><p>${esc(b)}</p></div>`).join("")}</div>
+        ${links.length ? `<div class="mlinks">${links.map(([k, u], j) => `<a class="btn${j ? " ghost" : ""}" style="${j ? "" : `background:${esc(t.color)};border-color:${esc(t.color)}`}" href="${esc(u)}" target="_blank" rel="noopener">${linkNames[k] || esc(k)} &nearr;</a>`).join("")}</div>` : ""}
+      </div>`;
+    modal.querySelector(".close").onclick = () => modal.close();
+    modal.showModal();
+  }
+  modal.addEventListener("click", e => { if (e.target === modal) modal.close(); });
+
+  /* ---------- About ---------- */
+  const projectCount = D.tracks.reduce((s, t) => s + t.projects.length, 0);
+  const toolCount = new Set(D.skills.flatMap(g => g.items)).size;
+  const stats = [
+    [projectCount, "projects shipped"],
+    [D.tracks.length, "specialist tracks"],
+    [toolCount, "skills and tools"],
+    P.yearsExperience ? [`${P.yearsExperience}+`, "years of experience"] : null
+  ].filter(Boolean);
+  $("#about").innerHTML = `
+    <div class="about">
+      <div class="photo-frame"><div class="photo">${has(P.photo) ? `<img src="${esc(P.photo)}" alt="${esc(P.firstName)} ${esc(P.lastName)}">` : esc(P.initials)}</div></div>
+      <div>
+        <h2>About me</h2>
+        ${has(P.location) ? `<p class="lede" style="margin-bottom:20px">Based in ${esc(P.location)}</p>` : ""}
+        ${P.bio.map(b => `<p>${esc(b)}</p>`).join("")}
+        <div class="stats">${stats.map(([n, l]) => `<div class="stat panel"><b>${esc(n)}</b><span>${l}</span></div>`).join("")}</div>
+      </div>
+    </div>`;
+
+  /* ---------- Skills ---------- */
+  const hues = ["var(--sky)", "var(--pink)", "#ffd166", "#7ee0b5"];
+  $("#skillList").innerHTML = D.skills.map((g, i) => `
+    <div class="skill panel" style="--c:${hues[i % hues.length]}">
+      <h3>${esc(g.group)}</h3>
+      <div class="chips">${g.items.map(k => `<span>${esc(k)}</span>`).join("")}</div>
+    </div>`).join("");
+
+  /* ---------- Experience, education, certifications ---------- */
+  $("#timeline").innerHTML = D.experience.length ? D.experience.map(x => `
+    <li>
+      <span class="when">${esc(x.start)}${has(x.end) ? ` &ndash; ${esc(x.end)}` : ""}</span>
+      <h3>${esc(x.role)}</h3>
+      <p class="org">${esc(x.org)}${has(x.place) ? `, ${esc(x.place)}` : ""}</p>
+      ${x.points?.length ? `<ul>${x.points.map(pt => `<li>${esc(pt)}</li>`).join("")}</ul>` : ""}
+    </li>`).join("") : `<li class="empty">Experience coming soon.</li>`;
+
+  const sideList = (title, items) => `
+    <h3>${title}</h3>
+    ${items.length ? `<ul>${items.map(e => `<li class="panel"><b>${has(e.url) ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.title)}</a>` : esc(e.title)}</b><span>${esc(e.org)}${has(e.year) ? ` &middot; ${esc(e.year)}` : ""}</span></li>`).join("")}</ul>` : `<p class="empty">Coming soon.</p>`}`;
+  $("#side").innerHTML = sideList("Education", D.education) + sideList("Certifications", D.certifications);
+
+  /* ---------- Contact ---------- */
+  const links = C.links.filter(l => has(l.url));
+  $("#contact").innerHTML = `
+    <div class="contact panel">
+      <div>
+        <h2>Let's work together</h2>
+        <p>Have a data problem, a role or a collaboration in mind? I'd love to hear about it.</p>
+        ${has(C.email) ? `<a class="mail" href="mailto:${esc(C.email)}">${esc(C.email)}</a>` : ""}
+        ${has(C.phone) ? `<p style="margin-top:8px"><a href="tel:${esc(C.phone.replace(/\s/g, ""))}" style="text-decoration:none">${esc(C.phone)}</a></p>` : ""}
+      </div>
+      <div class="btns">${links.map((l, i) => `<a class="btn${i ? " ghost" : ""}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} &nearr;</a>`).join("")}
+        ${has(P.cv) ? `<a class="btn ghost" href="${esc(P.cv)}" download>Download CV</a>` : ""}</div>
+    </div>`;
+  $("#footer").textContent = `© ${new Date().getFullYear()} ${P.firstName} ${P.lastName}`;
+
+  /* ---------- Active nav link ---------- */
+  const navLinks = [...document.querySelectorAll("nav ul a")];
+  const spy = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) navLinks.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id));
+  }), { rootMargin: "-45% 0px -50% 0px" });
+  document.querySelectorAll("section[id]").forEach(s => spy.observe(s));
+
+  /* ---------- Moving background: drifting neural-network particles ---------- */
+  const cv = $("#bg"), cx = cv.getContext("2d");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W, H, pts = [];
+  const m = { x: -999, y: -999 };
+  const size = () => {
+    const r = devicePixelRatio || 1;
+    W = innerWidth; H = innerHeight;
+    cv.width = W * r; cv.height = H * r; cx.setTransform(r, 0, 0, r, 0, 0);
+    const n = Math.min(110, Math.round(W * H / 11000));
+    pts = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35, r: 1 + Math.random() * 1.8, pink: Math.random() < .18 }));
+  };
+  addEventListener("resize", size);
+  addEventListener("pointermove", e => { m.x = e.clientX; m.y = e.clientY; });
+  const frame = () => {
+    const g = cx.createRadialGradient(W * .8, H * .1, 0, W * .8, H * .1, W * .9);
+    g.addColorStop(0, "#0a1a30"); g.addColorStop(1, "#03070f");
+    cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+    for (const p of pts) {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0 || p.x > W) p.vx *= -1;
+      if (p.y < 0 || p.y > H) p.vy *= -1;
+      const dx = p.x - m.x, dy = p.y - m.y, d = Math.hypot(dx, dy);
+      if (d < 120 && d > 0) { p.x += dx / d * 1.2; p.y += dy / d * 1.2; }
+    }
+    for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+      const a = pts[i], b = pts[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < 140) { cx.strokeStyle = `rgba(143,211,255,${(1 - d / 140) * .35})`; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x, b.y); cx.stroke(); }
+    }
+    for (const p of pts) { cx.fillStyle = p.pink ? "#ff5c8a" : "#8fd3ff"; cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 7); cx.fill(); }
+    if (!still) requestAnimationFrame(frame);
+  };
+  size(); frame();
+})();
