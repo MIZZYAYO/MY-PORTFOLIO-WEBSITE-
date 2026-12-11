@@ -17,7 +17,7 @@ window.PORTFOLIO = {
     lastName: "Mgbeahurike",
     firstName: "Daniel",
     initials: "MD",
-    role: "Data analyst, data scientist and machine learning engineer",
+    role: "Data Analyst, Data Scientist & Machine Learning Engineer",
     tagline: "I solve business problems with data, from analysis that drives decisions to machine learning models that run in production.",
     available: true,                         // shows the "Open to opportunities" badge
     location: "Lagos, Nigeria",              // leave "" to hide
