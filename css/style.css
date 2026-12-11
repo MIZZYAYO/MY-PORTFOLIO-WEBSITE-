@@ -158,3 +158,15 @@ body.loading{overflow:hidden}
 @keyframes ld-up{to{transform:none}}
 @keyframes ld-pop{from{opacity:0;transform:scale(.85)}}
 @media(prefers-reduced-motion:reduce){.ld-ring{animation:none}.ld-word b{animation:none;transform:none}#loader{transition:opacity .3s}#loader.done{transform:none;opacity:0}}
+
+/* Custom cursor (mouse and trackpad only) */
+html.has-cursor,html.has-cursor *{cursor:none!important}
+.cur-dot,.cur-ring{position:fixed;left:0;top:0;z-index:200;pointer-events:none;border-radius:50%;opacity:0}
+.cur-dot{width:6px;height:6px;margin:-3px 0 0 -3px;background:var(--sky);box-shadow:0 0 8px rgba(143,211,255,.8)}
+.cur-ring{width:36px;height:36px;margin:-18px 0 0 -18px;border:1.5px solid rgba(143,211,255,.6);transition:opacity .2s,width .25s,height .25s,margin .25s,background-color .25s,border-color .25s}
+.cur-on .cur-dot,.cur-on .cur-ring{opacity:1}
+html:not(.has-cursor) .cur-dot,html:not(.has-cursor) .cur-ring{display:none}
+.cur-ring.hover{width:58px;height:58px;margin:-29px 0 0 -29px;border-color:rgba(255,92,138,.75);background-color:rgba(255,92,138,.08)}
+.cur-ring.down{width:28px;height:28px;margin:-14px 0 0 -14px}
+.cur-dot{transition:opacity .2s,background-color .25s,box-shadow .25s}
+.cur-dot.hover{background:var(--pink);box-shadow:0 0 8px rgba(255,92,138,.8)}

@@ -125,8 +125,10 @@
       </div>`;
     modal.querySelector(".close").onclick = () => modal.close();
     modal.showModal();
+    document.documentElement.classList.remove("has-cursor");
   }
   modal.addEventListener("click", e => { if (e.target === modal) modal.close(); });
+  modal.addEventListener("close", () => { if (window.__cursorOn) document.documentElement.classList.add("has-cursor"); });
 
   /* ---------- About ---------- */
   const projectCount = D.tracks.reduce((s, t) => s + t.projects.length, 0);
@@ -225,4 +227,33 @@
     if (!still) requestAnimationFrame(frame);
   };
   size(); frame();
+
+  /* ---------- Custom cursor: a dot that follows the mouse and a ring that trails it ---------- */
+  if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    const dot = document.createElement("div"), ring = document.createElement("div");
+    dot.className = "cur-dot"; ring.className = "cur-ring";
+    document.body.append(dot, ring);
+    document.documentElement.classList.add("has-cursor");
+    window.__cursorOn = true;
+    const ease = still ? 1 : 0.18;
+    let mx = -100, my = -100, rx = -100, ry = -100;
+    addEventListener("pointermove", e => {
+      mx = e.clientX; my = e.clientY;
+      dot.style.transform = `translate3d(${mx}px,${my}px,0)`;
+      document.body.classList.add("cur-on");
+    });
+    document.documentElement.addEventListener("mouseleave", () => document.body.classList.remove("cur-on"));
+    addEventListener("pointerover", e => {
+      const on = !!e.target.closest("a, button, .card, #loader");
+      ring.classList.toggle("hover", on); dot.classList.toggle("hover", on);
+    });
+    addEventListener("pointerdown", () => ring.classList.add("down"));
+    addEventListener("pointerup", () => ring.classList.remove("down"));
+    const follow = () => {
+      rx += (mx - rx) * ease; ry += (my - ry) * ease;
+      ring.style.transform = `translate3d(${rx}px,${ry}px,0)`;
+      requestAnimationFrame(follow);
+    };
+    follow();
+  }
 })();
