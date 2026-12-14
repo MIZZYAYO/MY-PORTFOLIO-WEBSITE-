@@ -132,7 +132,8 @@
 
   /* ---------- About ---------- */
   const projectCount = D.tracks.reduce((s, t) => s + t.projects.length, 0);
-  const toolCount = new Set(D.skills.flatMap(g => g.items)).size;
+  const itemName = it => Array.isArray(it) ? it[0] : it;
+  const toolCount = new Set(D.skills.flatMap(g => g.items.map(itemName))).size;
   const stats = [
     [projectCount, "projects shipped"],
     [D.tracks.length, "specialist tracks"],
@@ -151,12 +152,20 @@
     </div>`;
 
   /* ---------- Skills ---------- */
-  const hues = ["var(--sky)", "var(--pink)", "#ffd166", "#7ee0b5"];
-  $("#skillList").innerHTML = D.skills.map((g, i) => `
-    <div class="skill panel" style="--c:${hues[i % hues.length]}">
-      <h3>${esc(g.group)}</h3>
-      <div class="chips">${g.items.map(k => `<span>${esc(k)}</span>`).join("")}</div>
-    </div>`).join("");
+  // Tools with a logo show as icon tiles; plain text items (methods) show as tags underneath.
+  const hues = ["var(--sky)", "#ffd166", "var(--pink)", "#7ee0b5", "#c3b5ff"];
+  $("#skillList").innerHTML = D.skills.map((g, i) => {
+    const tools = g.items.filter(Array.isArray), tags = g.items.filter(it => !Array.isArray(it));
+    return `
+    <div class="skill-row" style="--c:${hues[i % hues.length]}">
+      <h3>${esc(g.group)}<small>${g.items.length} skill${g.items.length === 1 ? "" : "s"}</small></h3>
+      <div>
+        ${tools.length ? `<ul class="tools">${tools.map(([name, logo]) => `
+          <li class="tool"><span class="ico"><img src="assets/logos/${esc(logo)}" alt="" loading="lazy"></span>${esc(name)}</li>`).join("")}</ul>` : ""}
+        ${tags.length ? `<div class="chips">${tags.map(k => `<span>${esc(k)}</span>`).join("")}</div>` : ""}
+      </div>
+    </div>`;
+  }).join("");
 
   /* ---------- Experience, education, certifications ---------- */
   $("#timeline").innerHTML = D.experience.length ? D.experience.map(x => `

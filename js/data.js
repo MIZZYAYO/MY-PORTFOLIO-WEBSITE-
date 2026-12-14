@@ -173,12 +173,14 @@ window.PORTFOLIO = {
     }
   ],
 
+  /* Skills: a tool with a logo is written as ["Name", "logo-file"] (the file lives in assets/logos/).
+     A plain "text" item (a method or technique) shows as a small tag under the logos. */
   skills: [
-    { group: "Languages & databases", items: ["Python", "SQL", "PostgreSQL", "MySQL", "MongoDB", "JavaScript"] },
-    { group: "Analysis & BI",         items: ["Power BI", "Tableau", "Excel", "Pivot tables", "XLOOKUP", "Google Sheets"] },
-    { group: "Machine learning",      items: ["scikit-learn", "imbalanced-learn", "Classification", "Regression", "Time series (GARCH)", "Model evaluation"] },
-    { group: "Methods",               items: ["Data cleaning", "EDA", "Feature engineering", "ETL", "Hypothesis testing", "A/B testing", "Dashboard design"] },
-    { group: "Python & tools",        items: ["Pandas", "NumPy", "Matplotlib", "Seaborn", "FastAPI", "React", "TypeScript", "Jupyter", "Git & GitHub"] }
+    { group: "Languages & databases", items: [["Python", "python.svg"], ["SQL", "sql.svg"], ["PostgreSQL", "postgresql.svg"], ["MySQL", "mysql.svg"], ["MongoDB", "mongodb.svg"], ["JavaScript", "javascript.svg"], ["TypeScript", "typescript.svg"]] },
+    { group: "Analysis & BI",         items: [["Power BI", "powerbi.svg"], ["Tableau", "tableau.svg"], ["Excel", "excel.svg"], ["Google Sheets", "googlesheets.svg"], "Pivot tables", "XLOOKUP", "Dashboard design"] },
+    { group: "Data science & ML",     items: [["Pandas", "pandas.svg"], ["NumPy", "numpy.svg"], ["scikit-learn", "scikitlearn.svg"], ["Matplotlib", "matplotlib.svg"], ["Seaborn", "seaborn.svg"], ["Jupyter", "jupyter.svg"], "imbalanced-learn", "Classification", "Regression", "Time series (GARCH)", "Model evaluation"] },
+    { group: "Engineering & tools",   items: [["FastAPI", "fastapi.svg"], ["React", "react.svg"], ["Git", "git.svg"], ["GitHub", "github.svg"]] },
+    { group: "Methods",               items: ["Data cleaning", "EDA", "Feature engineering", "ETL", "Hypothesis testing", "A/B testing"] }
   ],
 
   experience: [                              // newest first
