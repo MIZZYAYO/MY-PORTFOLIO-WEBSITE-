@@ -152,20 +152,40 @@
     </div>`;
 
   /* ---------- Skills ---------- */
+  // Each group is a dropdown: closed it shows a stack of overlapping logos, open it shows every tool.
   // Tools with a logo show as icon tiles; plain text items (methods) show as tags underneath.
   const hues = ["var(--sky)", "#ffd166", "var(--pink)", "#7ee0b5", "#c3b5ff"];
   $("#skillList").innerHTML = D.skills.map((g, i) => {
     const tools = g.items.filter(Array.isArray), tags = g.items.filter(it => !Array.isArray(it));
+    const shown = tools.slice(0, 5), extra = g.items.length - shown.length;
+    const stack = shown.length
+      ? shown.map(([name, logo], j) => `<span class="st" style="--j:${j}"><img src="assets/logos/${esc(logo)}" alt="" loading="lazy"></span>`).join("")
+        + (extra ? `<span class="st more" style="--j:${shown.length}">+${extra}</span>` : "")
+      : `<span class="st-text">${tags.slice(0, 3).map(esc).join(" · ")}${tags.length > 3 ? " …" : ""}</span>`;
     return `
-    <div class="skill-row" style="--c:${hues[i % hues.length]}">
-      <h3>${esc(g.group)}<small>${g.items.length} skill${g.items.length === 1 ? "" : "s"}</small></h3>
-      <div>
-        ${tools.length ? `<ul class="tools">${tools.map(([name, logo]) => `
-          <li class="tool"><span class="ico"><img src="assets/logos/${esc(logo)}" alt="" loading="lazy"></span>${esc(name)}</li>`).join("")}</ul>` : ""}
+    <div class="skill-row${i === 0 ? " open" : ""}" style="--c:${hues[i % hues.length]}">
+      <button class="skill-head" type="button" aria-expanded="${i === 0}" aria-controls="sk${i}">
+        <span class="sk-title">${esc(g.group)}<small>${g.items.length} skill${g.items.length === 1 ? "" : "s"}</small></span>
+        <span class="stack" aria-hidden="true">${stack}</span>
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <div class="skill-body" id="sk${i}"><div class="skill-inner">
+        ${tools.length ? `<ul class="tools">${tools.map(([name, logo], j) => `
+          <li class="tool" style="--j:${j}"><span class="ico"><img src="assets/logos/${esc(logo)}" alt="" loading="lazy"></span>${esc(name)}</li>`).join("")}</ul>` : ""}
         ${tags.length ? `<div class="chips">${tags.map(k => `<span>${esc(k)}</span>`).join("")}</div>` : ""}
-      </div>
+      </div></div>
     </div>`;
   }).join("");
+  $("#skillList").addEventListener("click", e => {
+    const head = e.target.closest(".skill-head");
+    if (!head) return;
+    const row = head.parentElement, opening = !row.classList.contains("open");
+    $("#skillList").querySelectorAll(".skill-row").forEach(r => {
+      const on = r === row && opening;
+      r.classList.toggle("open", on);
+      r.querySelector(".skill-head").setAttribute("aria-expanded", on);
+    });
+  });
 
   /* ---------- Experience, education, certifications ---------- */
   $("#timeline").innerHTML = D.experience.length ? D.experience.map(x => `
