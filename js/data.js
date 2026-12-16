@@ -152,6 +152,23 @@ window.PORTFOLIO = {
           }
         },
         {
+          title: "Amazon review sentiment analysis (NLP)",
+          context: "Decode-Labs internship project",
+          year: 2026,
+          summary: "Text classifier that reads Amazon beauty reviews and tells positive from negative, trained on a 60,000-review sample of 701,528 real reviews.",
+          problem: "Businesses get far more reviews than anyone can read. The goal was a model that flags negative reviews reliably, so unhappy customers are not missed in the flood of positive ones.",
+          approach: "Labelled 4 to 5 stars as positive and 1 to 2 as negative, then cleaned the text with NLTK: tokenization, stop-word removal that keeps negations like \"not\", and lemmatization. Turned the text into TF-IDF features (single words and word pairs) stored as a sparse matrix, then compared Naive Bayes and Linear SVM models tuned with GridSearchCV on Macro F1.",
+          result: "Linear SVM reached 92.1% accuracy and caught 89% of negative reviews (Macro F1 0.895, ROC-AUC 0.971). Keeping \"not\" mattered: it is the strongest negative signal the model learned, alongside pairs like \"not worth\" and \"not recommend\".",
+          tools: ["Python", "NLTK", "scikit-learn", "TF-IDF", "Linear SVM"],
+          chart: "bar",
+          image: "assets/sentiment.png",
+          links: {
+            github: "https://github.com/MIZZYAYO/DECODE-LABS-INTERNSHIP-DS-/tree/main/Task%204",
+            live: "",
+            article: ""
+          }
+        },
+        {
           title: "Credit card fraud detection",
           context: "Decode-Labs internship project",
           year: 2026,
@@ -194,7 +211,7 @@ window.PORTFOLIO = {
   skills: [
     { group: "Languages & databases", items: [["Python", "python.svg"], ["SQL", "sql.svg"], ["PostgreSQL", "postgresql.svg"], ["MySQL", "mysql.svg"], ["MongoDB", "mongodb.svg"], ["JavaScript", "javascript.svg"], ["TypeScript", "typescript.svg"]] },
     { group: "Analysis & BI",         items: [["Power BI", "powerbi.svg"], ["Tableau", "tableau.svg"], ["Excel", "excel.svg"], ["Google Sheets", "googlesheets.svg"], "DAX", "Power Query", "Data modelling", "Pivot tables", "XLOOKUP", "Dashboard design"] },
-    { group: "Data science & ML",     items: [["Pandas", "pandas.svg"], ["NumPy", "numpy.svg"], ["scikit-learn", "scikitlearn.svg"], ["Matplotlib", "matplotlib.svg"], ["Seaborn", "seaborn.svg"], ["Jupyter", "jupyter.svg"], "imbalanced-learn", "Classification", "Regression", "Time series (GARCH)", "Model evaluation"] },
+    { group: "Data science & ML",     items: [["Pandas", "pandas.svg"], ["NumPy", "numpy.svg"], ["scikit-learn", "scikitlearn.svg"], ["Matplotlib", "matplotlib.svg"], ["Seaborn", "seaborn.svg"], ["Jupyter", "jupyter.svg"], "imbalanced-learn", "NLTK", "NLP", "Classification", "Regression", "Time series (GARCH)", "Model evaluation"] },
     { group: "Engineering & tools",   items: [["FastAPI", "fastapi.svg"], ["React", "react.svg"], ["Git", "git.svg"], ["GitHub", "github.svg"]] },
     { group: "Methods",               items: ["Data cleaning", "EDA", "Feature engineering", "ETL", "Hypothesis testing", "A/B testing"] }
   ],
@@ -207,6 +224,7 @@ window.PORTFOLIO = {
       start: "Nov 2026",
       end: "Present",
       points: [
+        "Built an NLP sentiment model on Amazon reviews (60,000-review sample of 701,528) that reached 92.1% accuracy and caught 89% of negative reviews.",
         "Built a credit card fraud detection model that caught 72 of 95 test frauds with a precision of 0.92 and ROC-AUC of 0.968.",
         "Ran advanced EDA and feature engineering on 611,575 US flights, showing that delays rise from 15% on a plane's first flight of the day to over 42% by its fifth."
       ]
