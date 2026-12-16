@@ -55,6 +55,22 @@ window.PORTFOLIO = {
       color: "#8fd3ff",
       projects: [
         {
+          title: "Olist e-commerce performance dashboard",
+          year: 2026,
+          summary: "A 4-page Power BI report on about 100,000 orders from Olist, a Brazilian online marketplace: growth, products, delivery, retention and payments.",
+          problem: "An online marketplace needs to know where its revenue comes from, how well it delivers, and whether customers come back. Using Olist's public data (2016 to 2018), I set out to answer those questions for the business in one report.",
+          approach: "Cleaned 9 CSV files in Power Query and built a star schema with 3 fact tables and 6 dimensions, keeping payments and reviews separate so orders are not double counted. Wrote DAX measures for year-on-year growth, on-time rate and repeat customers, then designed an app-style report with page navigation, synced slicers and a custom theme.",
+          result: "R$ 15.84M in sales across 98,666 orders. 93% of orders arrived on time, but late orders average 2.3 stars against 4.3 for on-time ones, and only 3% of customers ordered twice. Recommendations: fix delivery in the northern states, start a repeat-purchase programme, and rethink freight on low-price items.",
+          tools: ["Power BI", "DAX", "Power Query", "Data modelling"],
+          chart: "line",
+          image: "assets/olist.png",
+          links: {
+            github: "https://github.com/MIZZYAYO/Olist-PowerBI-Dashboard",
+            live: "",
+            article: ""
+          }
+        },
+        {
           title: "Yelp restaurant complaint analysis",
           year: 2026,
           summary: "Which complaints cost restaurants the most stars? An end-to-end analysis of 300,000 Yelp reviews.",
@@ -177,7 +193,7 @@ window.PORTFOLIO = {
      A plain "text" item (a method or technique) shows as a small tag under the logos. */
   skills: [
     { group: "Languages & databases", items: [["Python", "python.svg"], ["SQL", "sql.svg"], ["PostgreSQL", "postgresql.svg"], ["MySQL", "mysql.svg"], ["MongoDB", "mongodb.svg"], ["JavaScript", "javascript.svg"], ["TypeScript", "typescript.svg"]] },
-    { group: "Analysis & BI",         items: [["Power BI", "powerbi.svg"], ["Tableau", "tableau.svg"], ["Excel", "excel.svg"], ["Google Sheets", "googlesheets.svg"], "Pivot tables", "XLOOKUP", "Dashboard design"] },
+    { group: "Analysis & BI",         items: [["Power BI", "powerbi.svg"], ["Tableau", "tableau.svg"], ["Excel", "excel.svg"], ["Google Sheets", "googlesheets.svg"], "DAX", "Power Query", "Data modelling", "Pivot tables", "XLOOKUP", "Dashboard design"] },
     { group: "Data science & ML",     items: [["Pandas", "pandas.svg"], ["NumPy", "numpy.svg"], ["scikit-learn", "scikitlearn.svg"], ["Matplotlib", "matplotlib.svg"], ["Seaborn", "seaborn.svg"], ["Jupyter", "jupyter.svg"], "imbalanced-learn", "Classification", "Regression", "Time series (GARCH)", "Model evaluation"] },
     { group: "Engineering & tools",   items: [["FastAPI", "fastapi.svg"], ["React", "react.svg"], ["Git", "git.svg"], ["GitHub", "github.svg"]] },
     { group: "Methods",               items: ["Data cleaning", "EDA", "Feature engineering", "ETL", "Hypothesis testing", "A/B testing"] }
