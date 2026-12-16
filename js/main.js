@@ -216,6 +216,95 @@
     </div>`;
   $("#footer").textContent = `© ${new Date().getFullYear()} ${P.firstName} ${P.lastName}`;
 
+  /* ---------- Scroll reveal: things rise into view as you reach them ---------- */
+  // data-rv="up|left|right|zoom|down|line" fades an element in; data-split reveals a heading word by word (or letter by letter).
+  // Nothing is hidden if the visitor prefers reduced motion.
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+    const root = document.documentElement;
+    root.classList.add("rv-on");
+    const mark = (targets, kind = "up", base = 0, step = 0) => {
+      const els = typeof targets === "string" ? document.querySelectorAll(targets) : targets;
+      [...els].forEach((el, i) => { el.dataset.rv = kind; el.style.setProperty("--d", base + i * step); });
+    };
+    const split = (el, base = 0, step = 70, chars = false) => {
+      let n = 0;
+      const walk = node => [...node.childNodes].forEach(c => {
+        if (c.nodeType === 1) return walk(c);
+        if (c.nodeType !== 3) return;
+        const frag = document.createDocumentFragment();
+        c.textContent.split(/(\s+)/).forEach(part => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) return frag.append(part);
+          const w = document.createElement("span"); w.className = "w";
+          (chars ? [...part] : [part]).forEach(t => {
+            const s = document.createElement("span"); s.textContent = t;
+            s.style.transitionDelay = `${base + n++ * step}ms`;
+            w.append(s);
+          });
+          frag.append(w);
+        });
+        c.replaceWith(frag);
+      });
+      el.setAttribute("aria-label", el.innerText.replace(/\s+/g, " ").trim());
+      walk(el);
+      el.dataset.split = "";
+    };
+
+    // Hero and nav: play once the loading screen lifts
+    mark("nav", "down");
+    mark("#hero .badge", "up", 150);
+    split($("#hero h1"), 250, 38, true);
+    mark("#hero .role", "up", 900);
+    mark("#hero .avatar", "zoom", 450);
+    mark("#hero .intro p", "up", 600);
+    mark("#hero .intro .btns", "up", 750);
+
+    // Sections
+    document.querySelectorAll(".sec h2").forEach(h => split(h, 0, 80));
+    mark(".sec .lede", "up", 250);
+    mark(".track", "up", 200, 180);
+    mark(".about .photo-frame", "left");
+    mark(".about > div:last-child > p", "up", 200, 120);
+    mark(".stat", "up", 300, 120);
+    mark(".skill-row", "up", 150, 90);
+    mark(".tl", "line");
+    mark(".tl > li", "left", 200, 180);
+    mark(".side h3", "up", 100, 0);
+    mark(".side li", "right", 250, 120);
+    mark(".contact", "zoom");
+    mark("#footer", "up");
+
+    // Count the About numbers up from zero
+    const countUp = el => {
+      const b = el.querySelector("b"), m = b && b.textContent.match(/^(\d+)(.*)$/);
+      if (!m) return;
+      const end = +m[1], rest = m[2], t0 = performance.now() + 300;
+      let done = false;
+      b.textContent = "0" + rest;
+      const tick = () => {
+        if (done) return;
+        const k = Math.min(1, Math.max(0, (performance.now() - t0) / 1200));
+        b.textContent = Math.round(end * (1 - Math.pow(1 - k, 3))) + rest;
+        if (k < 1) requestAnimationFrame(tick); else done = true;
+      };
+      requestAnimationFrame(tick);
+      setTimeout(() => { done = true; b.textContent = end + rest; }, 1700);   // always land on the real number
+    };
+
+    const show = el => { el.classList.add("in"); if (el.classList.contains("stat")) countUp(el); };
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      // reveal on entry, or straight away if the page was reloaded already scrolled past it
+      if (e.isIntersecting || e.boundingClientRect.bottom < 0) { show(e.target); io.unobserve(e.target); }
+    }), { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
+    const start = () => document.querySelectorAll("[data-rv],[data-split]").forEach(el => io.observe(el));
+    if (document.body.classList.contains("loading")) {
+      const wait = new MutationObserver(() => {
+        if (!document.body.classList.contains("loading")) { wait.disconnect(); setTimeout(start, 150); }
+      });
+      wait.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    } else start();
+  }
+
   /* ---------- Active nav link ---------- */
   const navLinks = [...document.querySelectorAll("nav ul a")];
   const spy = new IntersectionObserver(es => es.forEach(e => {
