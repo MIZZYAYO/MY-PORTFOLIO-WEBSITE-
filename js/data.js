@@ -220,9 +220,9 @@ window.PORTFOLIO = {
     {
       role: "Data Science Intern",
       org: "Decode-Labs",
-      place: "Remote",                       // TODO change if it's on-site
+      place: "Remote",
       start: "Nov 2026",
-      end: "Present",
+      end: "Dec 2026",
       points: [
         "Built an NLP sentiment model on Amazon reviews (60,000-review sample of 701,528) that reached 92.1% accuracy and caught 89% of negative reviews.",
         "Built a credit card fraud detection model that caught 72 of 95 test frauds with a precision of 0.92 and ROC-AUC of 0.968.",
@@ -261,6 +261,7 @@ window.PORTFOLIO = {
   ],
 
   certifications: [
+    { title: "Data Science Virtual Internship: Certificate of Completion", org: "DecodeLabs", year: "Dec 2026", url: "assets/decodelabs-certificate.jpg" },
     { title: "HNG Internship 14: Data Analysis (Stage 5)", org: "HNG", year: "2026", url: "assets/hng-certificate.jpg" }
   ]
 };
