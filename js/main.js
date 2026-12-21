@@ -328,7 +328,7 @@
   addEventListener("pointermove", e => { m.x = e.clientX; m.y = e.clientY; });
   const frame = () => {
     const g = cx.createRadialGradient(W * .8, H * .1, 0, W * .8, H * .1, W * .9);
-    g.addColorStop(0, "#0a1a30"); g.addColorStop(1, "#03070f");
+    g.addColorStop(0, "#071427"); g.addColorStop(1, "#02050c");
     cx.fillStyle = g; cx.fillRect(0, 0, W, H);
     for (const p of pts) {
       p.x += p.vx; p.y += p.vy;
@@ -386,13 +386,14 @@
 
   /* ---------- Custom cursor: a dot that follows the mouse and a ring that trails it ---------- */
   if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
-    const dot = document.createElement("div"), ring = document.createElement("div");
-    dot.className = "cur-dot"; ring.className = "cur-ring";
+    const dot = document.createElement("div"), ring = document.createElement("div"), spot = document.createElement("div");
+    dot.className = "cur-dot"; ring.className = "cur-ring"; spot.className = "cur-spot";
     document.body.append(dot, ring);
+    $("#bg").after(spot);   // spotlight sits above the particle background but behind the content
     document.documentElement.classList.add("has-cursor");
     window.__cursorOn = true;
-    const ease = still ? 1 : 0.18;
-    let mx = -100, my = -100, rx = -100, ry = -100;
+    const ease = still ? 1 : 0.18, spotEase = still ? 1 : 0.08;
+    let mx = -100, my = -100, rx = -100, ry = -100, sx = -1000, sy = -1000;
     addEventListener("pointermove", e => {
       mx = e.clientX; my = e.clientY;
       dot.style.transform = `translate3d(${mx}px,${my}px,0)`;
@@ -401,13 +402,15 @@
     document.documentElement.addEventListener("mouseleave", () => document.body.classList.remove("cur-on"));
     addEventListener("pointerover", e => {
       const on = !!e.target.closest("a, button, .card, #loader");
-      ring.classList.toggle("hover", on); dot.classList.toggle("hover", on);
+      ring.classList.toggle("hover", on); dot.classList.toggle("hover", on); spot.classList.toggle("hover", on);
     });
     addEventListener("pointerdown", () => ring.classList.add("down"));
     addEventListener("pointerup", () => ring.classList.remove("down"));
     const follow = () => {
       rx += (mx - rx) * ease; ry += (my - ry) * ease;
       ring.style.transform = `translate3d(${rx}px,${ry}px,0)`;
+      sx += (mx - sx) * spotEase; sy += (my - sy) * spotEase;
+      spot.style.transform = `translate3d(${sx}px,${sy}px,0)`;
       requestAnimationFrame(follow);
     };
     follow();
