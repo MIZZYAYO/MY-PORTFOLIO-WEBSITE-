@@ -346,6 +346,44 @@
   };
   size(); frame();
 
+  /* ---------- Magnetic buttons: buttons lean toward the pointer, then spring back ---------- */
+  // Uses the CSS `translate` property, so it never fights with transforms used elsewhere.
+  if (matchMedia("(hover: hover) and (pointer: fine)").matches && !still) {
+    const MAGNETS = ".btn, .ctrl button, .close, .chev, .cardlinks > *";
+    const REACH = 40;                      // the pull starts this many px outside a button's edge
+    const state = new Map();               // element -> { x, y, tx, ty }
+    let px = -1e5, py = -1e5, running = false;
+    const kick = () => { if (!running) { running = true; requestAnimationFrame(step); } };
+    addEventListener("pointermove", e => { px = e.clientX; py = e.clientY; kick(); }, { passive: true });
+    document.documentElement.addEventListener("mouseleave", () => { px = py = -1e5; kick(); });
+    addEventListener("scroll", kick, { passive: true });
+    function step() {
+      document.querySelectorAll(MAGNETS).forEach(el => {
+        const r = el.getBoundingClientRect();
+        if (!r.width) return;
+        const st = state.get(el) || { x: 0, y: 0, tx: 0, ty: 0 };
+        // resting box = current box minus the offset we already applied
+        const L = r.left - st.x, T = r.top - st.y, R = r.right - st.x, B = r.bottom - st.y;
+        const ox = Math.max(L - px, 0, px - R), oy = Math.max(T - py, 0, py - B);
+        const edge = Math.hypot(ox, oy);
+        if (edge < REACH) {
+          const small = el.matches(".chev, .cardlinks > *");
+          const k = (small ? 0.22 : 0.35) * (1 - edge / REACH * 0.6);
+          st.tx = (px - (L + R) / 2) * k; st.ty = (py - (T + B) / 2) * k;
+        } else { st.tx = 0; st.ty = 0; }
+        state.set(el, st);
+      });
+      let moving = false;
+      state.forEach((st, el) => {
+        if (!el.isConnected) { state.delete(el); return; }
+        st.x += (st.tx - st.x) * 0.18; st.y += (st.ty - st.y) * 0.18;
+        if (Math.abs(st.tx - st.x) < 0.05 && Math.abs(st.ty - st.y) < 0.05) { st.x = st.tx; st.y = st.ty; } else moving = true;
+        el.style.translate = st.x || st.y ? `${st.x.toFixed(2)}px ${st.y.toFixed(2)}px` : "";
+      });
+      if (moving) requestAnimationFrame(step); else running = false;
+    }
+  }
+
   /* ---------- Custom cursor: a dot that follows the mouse and a ring that trails it ---------- */
   if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
     const dot = document.createElement("div"), ring = document.createElement("div");
