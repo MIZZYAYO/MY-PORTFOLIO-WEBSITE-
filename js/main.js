@@ -349,7 +349,7 @@
   /* ---------- Magnetic buttons: buttons lean toward the pointer, then spring back ---------- */
   // Uses the CSS `translate` property, so it never fights with transforms used elsewhere.
   if (matchMedia("(hover: hover) and (pointer: fine)").matches && !still) {
-    const MAGNETS = ".btn, .ctrl button, .close, .chev, .cardlinks > *";
+    const MAGNETS = ".btn, .ctrl button, .close, .chev";   // buttons on the project cards are left out on purpose
     const REACH = 40;                      // the pull starts this many px outside a button's edge
     const state = new Map();               // element -> { x, y, tx, ty }
     let px = -1e5, py = -1e5, running = false;
@@ -367,7 +367,7 @@
         const ox = Math.max(L - px, 0, px - R), oy = Math.max(T - py, 0, py - B);
         const edge = Math.hypot(ox, oy);
         if (edge < REACH) {
-          const small = el.matches(".chev, .cardlinks > *");
+          const small = el.matches(".chev");
           const k = (small ? 0.22 : 0.35) * (1 - edge / REACH * 0.6);
           st.tx = (px - (L + R) / 2) * k; st.ty = (py - (T + B) / 2) * k;
         } else { st.tx = 0; st.ty = 0; }
@@ -386,14 +386,13 @@
 
   /* ---------- Custom cursor: a dot that follows the mouse and a ring that trails it ---------- */
   if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
-    const dot = document.createElement("div"), ring = document.createElement("div"), spot = document.createElement("div");
-    dot.className = "cur-dot"; ring.className = "cur-ring"; spot.className = "cur-spot";
+    const dot = document.createElement("div"), ring = document.createElement("div");
+    dot.className = "cur-dot"; ring.className = "cur-ring";
     document.body.append(dot, ring);
-    $("#bg").after(spot);   // spotlight sits above the particle background but behind the content
     document.documentElement.classList.add("has-cursor");
     window.__cursorOn = true;
-    const ease = still ? 1 : 0.18, spotEase = still ? 1 : 0.08;
-    let mx = -100, my = -100, rx = -100, ry = -100, sx = -1000, sy = -1000;
+    const ease = still ? 1 : 0.18;
+    let mx = -100, my = -100, rx = -100, ry = -100;
     addEventListener("pointermove", e => {
       mx = e.clientX; my = e.clientY;
       dot.style.transform = `translate3d(${mx}px,${my}px,0)`;
@@ -402,15 +401,13 @@
     document.documentElement.addEventListener("mouseleave", () => document.body.classList.remove("cur-on"));
     addEventListener("pointerover", e => {
       const on = !!e.target.closest("a, button, .card, #loader");
-      ring.classList.toggle("hover", on); dot.classList.toggle("hover", on); spot.classList.toggle("hover", on);
+      ring.classList.toggle("hover", on); dot.classList.toggle("hover", on);
     });
     addEventListener("pointerdown", () => ring.classList.add("down"));
     addEventListener("pointerup", () => ring.classList.remove("down"));
     const follow = () => {
       rx += (mx - rx) * ease; ry += (my - ry) * ease;
       ring.style.transform = `translate3d(${rx}px,${ry}px,0)`;
-      sx += (mx - sx) * spotEase; sy += (my - sy) * spotEase;
-      spot.style.transform = `translate3d(${sx}px,${sy}px,0)`;
       requestAnimationFrame(follow);
     };
     follow();
