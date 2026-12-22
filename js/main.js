@@ -349,7 +349,7 @@
   /* ---------- Magnetic buttons: buttons lean toward the pointer, then spring back ---------- */
   // Uses the CSS `translate` property, so it never fights with transforms used elsewhere.
   if (matchMedia("(hover: hover) and (pointer: fine)").matches && !still) {
-    const MAGNETS = ".btn, .ctrl button, .close, .chev";   // buttons on the project cards are left out on purpose
+    const MAGNETS = ".btn, .close, .chev";   // project cards and the stack controls are left out on purpose
     const REACH = 40;                      // the pull starts this many px outside a button's edge
     const state = new Map();               // element -> { x, y, tx, ty }
     let px = -1e5, py = -1e5, running = false;
