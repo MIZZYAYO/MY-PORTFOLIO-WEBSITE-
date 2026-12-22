@@ -250,12 +250,47 @@
       <div>
         <h2>Let's work together</h2>
         <p>Have a data problem, a role or a collaboration in mind? I'd love to hear about it.</p>
-        ${has(C.email) ? `<a class="mail" href="mailto:${esc(C.email)}">${esc(C.email)}</a>` : ""}
-        ${has(C.phone) ? `<p style="margin-top:8px"><a href="tel:${esc(C.phone.replace(/\s/g, ""))}" style="text-decoration:none">${esc(C.phone)}</a></p>` : ""}
+        ${has(C.email) || has(C.phone) ? `
+        <div class="reach">
+          <button class="reach-btn" type="button" aria-expanded="false" aria-controls="reachPanel">
+            <span class="reach-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
+            <span class="reach-label">Contact me</span>
+            <span class="reach-chev" aria-hidden="true"></span>
+          </button>
+          <div class="reach-panel" id="reachPanel"><div class="reach-inner">
+            ${has(C.email) ? `<div class="reach-row">
+              <span class="ri" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
+              <span class="rt"><small>Email</small><a href="mailto:${esc(C.email)}">${esc(C.email)}</a></span>
+              <button class="copy" type="button" data-copy="${esc(C.email)}">Copy</button>
+            </div>` : ""}
+            ${has(C.phone) ? `<div class="reach-row">
+              <span class="ri" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></span>
+              <span class="rt"><small>Phone</small><a href="tel:${esc(C.phone.replace(/\s/g, ""))}">${esc(C.phone)}</a></span>
+              <button class="copy" type="button" data-copy="${esc(C.phone)}">Copy</button>
+            </div>` : ""}
+          </div></div>
+        </div>` : ""}
       </div>
       <div class="btns">${links.map((l, i) => `<a class="btn${i ? " ghost" : ""}" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} &nearr;</a>`).join("")}
         ${has(P.cv) ? `<a class="btn ghost" href="${esc(P.cv)}" download>Download CV</a>` : ""}</div>
     </div>`;
+  // "Contact me" opens a small panel with email and phone; Copy puts them on the clipboard
+  const reach = $(".reach");
+  if (reach) {
+    const btn = reach.querySelector(".reach-btn");
+    btn.addEventListener("click", () => {
+      const open = reach.classList.toggle("open");
+      btn.setAttribute("aria-expanded", open);
+    });
+    reach.addEventListener("click", async e => {
+      const b = e.target.closest(".copy");
+      if (!b) return;
+      try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "Copied ✓"; }
+      catch { b.textContent = "Press Ctrl+C"; getSelection().selectAllChildren(b.previousElementSibling.querySelector("a")); }
+      b.classList.add("done");
+      setTimeout(() => { b.textContent = "Copy"; b.classList.remove("done"); }, 1600);
+    });
+  }
   $("#footer").textContent = `© ${new Date().getFullYear()} ${P.firstName} ${P.lastName}`;
 
   /* ---------- Scroll reveal: things rise into view as you reach them ---------- */
@@ -391,7 +426,7 @@
   /* ---------- Magnetic buttons: buttons lean toward the pointer, then spring back ---------- */
   // Uses the CSS `translate` property, so it never fights with transforms used elsewhere.
   if (matchMedia("(hover: hover) and (pointer: fine)").matches && !still) {
-    const MAGNETS = ".btn, .close, .chev";   // project cards and the stack controls are left out on purpose
+    const MAGNETS = ".btn, .close, .chev, .reach-btn";   // project cards and the stack controls are left out on purpose
     const REACH = 40;                      // the pull starts this many px outside a button's edge
     const state = new Map();               // element -> { x, y, tx, ty }
     let px = -1e5, py = -1e5, running = false;
