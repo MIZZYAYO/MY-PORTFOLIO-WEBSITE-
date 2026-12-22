@@ -72,20 +72,26 @@
       <p class="hint">Click the top card to shuffle, or spread the stack</p>
     </article>`).join("");
 
+  const canTilt = matchMedia("(hover: hover) and (pointer: fine)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches;
   document.querySelectorAll(".track").forEach(sec => {
     const track = D.tracks.find(t => t.id === sec.dataset.id);
     const cards = [...sec.querySelectorAll(".card")];
     const fanBtn = sec.querySelector(".fan");
     let order = cards.map((_, i) => i), fan = false;
+    const untilt = c => { c.classList.remove("tilting"); ["--rx", "--ry", "--ts"].forEach(v => c.style.removeProperty(v)); };
     const lay = () => {
       const n = order.length, mid = (n - 1) / 2;
       const ang = Math.min(9, 40 / Math.max(1, n - 1)), off = Math.min(46, 180 / Math.max(1, n - 1));
       order.forEach((ci, pos) => {
-        const c = cards[ci];
+        const c = cards[ci], front = !fan && pos === 0;
+        if (!front) untilt(c);
         c.style.zIndex = n - pos;
+        c.style.transformOrigin = front ? "50% 50%" : "";   // the front card tilts around its centre
         c.style.transform = fan
           ? `translateX(${(pos - mid) * -off}px) rotate(${(pos - mid) * -ang}deg)`
-          : `translate(${Math.min(pos, 4) * 12}px,${Math.min(pos, 4) * -12}px) rotate(${Math.min(pos, 4) * 2.5}deg) scale(${1 - Math.min(pos, 4) * .04})`;
+          : front
+            ? "perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(var(--ts,1))"
+            : `translate(${Math.min(pos, 4) * 12}px,${Math.min(pos, 4) * -12}px) rotate(${Math.min(pos, 4) * 2.5}deg) scale(${1 - Math.min(pos, 4) * .04})`;
         c.style.opacity = fan ? 1 : Math.max(0, 1 - pos * .18);
         c.setAttribute("aria-hidden", !fan && pos > 0);
       });
@@ -99,6 +105,21 @@
       if (fan) { order = [i, ...order.filter(o => o !== i)]; setFan(false); }
       else if (order[0] === i) next();
     }));
+    // 3D tilt: only the card on top of a closed stack follows the pointer (never in the spread-out view)
+    if (canTilt) cards.forEach((c, i) => {
+      c.addEventListener("pointermove", e => {
+        if (fan || order[0] !== i) return;
+        const r = c.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        c.classList.add("tilting");
+        c.style.setProperty("--ry", `${((x - .5) * 16).toFixed(2)}deg`);
+        c.style.setProperty("--rx", `${((.5 - y) * 12).toFixed(2)}deg`);
+        c.style.setProperty("--ts", "1.03");
+        c.style.setProperty("--gx", `${(x * 100).toFixed(1)}%`);
+        c.style.setProperty("--gy", `${(y * 100).toFixed(1)}%`);
+      });
+      c.addEventListener("pointerleave", () => untilt(c));
+    });
     sec.querySelector(".next").onclick = next;
     sec.querySelector(".prev").onclick = prev;
     fanBtn.onclick = () => setFan(!fan);
