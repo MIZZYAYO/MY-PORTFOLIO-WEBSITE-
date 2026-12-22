@@ -277,3 +277,10 @@ html:not(.has-cursor) .cur-dot,html:not(.has-cursor) .cur-ring{display:none}
 .contact .btn:not(.ghost){background-image:linear-gradient(110deg,var(--sky) 0 45%,var(--pink));background-size:240% 100%;background-position:0 0}
 .contact .btn:not(.ghost):hover{background-position:100% 0;border-color:var(--pink);color:#02050c;box-shadow:0 0 22px rgba(255,92,138,.35)}
 .contact .btn.ghost:hover{color:var(--sky);border-color:var(--sky);background-color:rgba(143,211,255,.1);box-shadow:0 0 18px rgba(143,211,255,.22)}
+/* Project window: backdrop fades in and out with the card animation */
+dialog{transform-origin:0 0}
+dialog[open]::backdrop{animation:bd-in .45s ease both}
+dialog.closing::backdrop{animation:bd-out .42s ease both}
+@keyframes bd-in{from{opacity:0}to{opacity:1}}
+@keyframes bd-out{from{opacity:1}to{opacity:0}}
+@media(prefers-reduced-motion:reduce){dialog[open]::backdrop,dialog.closing::backdrop{animation:none}}

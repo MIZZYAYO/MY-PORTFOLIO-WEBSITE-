@@ -69,7 +69,7 @@
             <div class="viz${has(p.image) ? " shot" : ""}">${has(p.image) ? `<img src="${esc(p.image)}" alt="" loading="lazy">` : mini(p.chart, i + t.id.length * 7)}</div>
           </div>`).join("")}
       </div>
-      <p class="hint">Click a card to bring it forward, or spread the stack</p>
+      <p class="hint">Click a card to open it, or spread the stack</p>
     </article>`).join("");
 
   const canTilt = matchMedia("(hover: hover) and (pointer: fine)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -102,9 +102,9 @@
     const prev = () => { order.unshift(order.pop()); lay(); };
     cards.forEach((c, i) => c.addEventListener("click", e => {
       if (e.target.closest("a")) return;
-      if (e.target.closest(".more")) { openProject(track, i); return; }
+      if (e.target.closest(".more")) { untilt(c); openProject(track, i, c); return; }
       if (fan) { order = [i, ...order.filter(o => o !== i)]; setFan(false); }
-      else if (order[0] === i) next();
+      else if (order[0] === i) { untilt(c); openProject(track, i, c); }   // the front card opens its full details
       else { while (order[0] !== i) order.push(order.shift()); lay(); }   // a card peeking from behind: bring it to the front
     }));
     // hovering a card that peeks out from behind slides it out a little, to show it can be clicked
@@ -133,7 +133,36 @@
   /* ---------- Project details modal ---------- */
   const modal = $("#modal");
   const linkNames = { github: "View code", live: "Live demo", article: "Read write-up" };
-  function openProject(t, i) {
+  let fromCard = null, closing = false;
+  const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const EASE = "cubic-bezier(.2,.8,.2,1)";
+  // transform that makes the dialog sit exactly over the card it came from
+  const morphFrom = (el) => {
+    const a = el.getBoundingClientRect(), b = modal.getBoundingClientRect();
+    return `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width},${a.height / b.height})`;
+  };
+  function closeProject() {
+    if (!modal.open || closing) return;
+    closing = true;
+    [modal, modal.querySelector(".mbody")].forEach(el => el && el.getAnimations().forEach(a => a.finish()));   // if it is still opening, jump to the end first
+    const done = () => {
+      if (!closing) return;
+      closing = false; modal.classList.remove("closing"); modal.close();
+      [modal, modal.querySelector(".mbody")].forEach(el => el && el.getAnimations().forEach(a => a.cancel()));
+    };
+    modal.classList.add("closing");
+    if (calm()) return done();
+    const body = modal.querySelector(".mbody");
+    body.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" });
+    const to = fromCard && fromCard.isConnected && fromCard.getClientRects().length
+      ? [{ transform: "none", opacity: 1 }, { transform: morphFrom(fromCard), opacity: 0 }]
+      : [{ transform: "none", opacity: 1 }, { transform: "translateY(16px) scale(.96)", opacity: 0 }];
+    modal.animate(to, { duration: 420, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" }).onfinish = done;
+    setTimeout(done, 700);   // safety net in case the animation is interrupted
+  }
+  modal.addEventListener("cancel", e => { e.preventDefault(); closeProject(); });   // Esc key
+  function openProject(t, i, card) {
+    fromCard = card || null;
     const p = t.projects[i];
     const steps = [["The problem", p.problem], ["My approach", p.approach], ["The result", p.result]].filter(s => has(s[1]));
     const links = Object.entries(p.links || {}).filter(([, u]) => has(u));
@@ -149,11 +178,19 @@
         <div class="steps">${steps.map(([h, b]) => `<div><h5>${h}</h5><p>${esc(b)}</p></div>`).join("")}</div>
         ${links.length ? `<div class="mlinks">${links.map(([k, u], j) => `<a class="btn${j ? " ghost" : ""}" style="${j ? "" : `background:${esc(t.color)};border-color:${esc(t.color)}`}" href="${esc(u)}" target="_blank" rel="noopener">${linkNames[k] || esc(k)} &nearr;</a>`).join("")}</div>` : ""}
       </div>`;
-    modal.querySelector(".close").onclick = () => modal.close();
+    modal.querySelector(".close").onclick = closeProject;
     modal.showModal();
+    modal.scrollTop = 0;
     document.documentElement.classList.remove("has-cursor");
+    if (calm()) return;
+    // grow out of the card, then let the content rise in
+    const from = fromCard ? morphFrom(fromCard) : "translateY(16px) scale(.96)";
+    modal.animate([{ transform: from, opacity: fromCard ? .6 : 0, borderRadius: "18px" }, { transform: "none", opacity: 1, borderRadius: "22px" }],
+      { duration: 560, easing: EASE });
+    modal.querySelector(".mbody").animate([{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }],
+      { duration: 420, delay: 220, easing: EASE, fill: "backwards" });
   }
-  modal.addEventListener("click", e => { if (e.target === modal) modal.close(); });
+  modal.addEventListener("click", e => { if (e.target === modal) closeProject(); });
   modal.addEventListener("close", () => { if (window.__cursorOn) document.documentElement.classList.add("has-cursor"); });
 
   /* ---------- About ---------- */
