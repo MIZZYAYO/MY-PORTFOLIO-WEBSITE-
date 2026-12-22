@@ -69,7 +69,7 @@
             <div class="viz${has(p.image) ? " shot" : ""}">${has(p.image) ? `<img src="${esc(p.image)}" alt="" loading="lazy">` : mini(p.chart, i + t.id.length * 7)}</div>
           </div>`).join("")}
       </div>
-      <p class="hint">Click the top card to shuffle, or spread the stack</p>
+      <p class="hint">Click a card to bring it forward, or spread the stack</p>
     </article>`).join("");
 
   const canTilt = matchMedia("(hover: hover) and (pointer: fine)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -85,13 +85,14 @@
       order.forEach((ci, pos) => {
         const c = cards[ci], front = !fan && pos === 0;
         if (!front) untilt(c);
+        if (fan || front) c.style.removeProperty("--peek");
         c.style.zIndex = n - pos;
         c.style.transformOrigin = front ? "50% 50%" : "";   // the front card tilts around its centre
         c.style.transform = fan
           ? `translateX(${(pos - mid) * -off}px) rotate(${(pos - mid) * -ang}deg)`
           : front
             ? "perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))"
-            : `translate(${Math.min(pos, 4) * 12}px,${Math.min(pos, 4) * -12}px) rotate(${Math.min(pos, 4) * 2.5}deg) scale(${1 - Math.min(pos, 4) * .04})`;
+            : `translate(calc(${Math.min(pos, 4) * 12}px + var(--peek,0px)),calc(${Math.min(pos, 4) * -12}px - var(--peek,0px))) rotate(${Math.min(pos, 4) * 2.5}deg) scale(${1 - Math.min(pos, 4) * .04})`;
         c.style.opacity = fan ? 1 : Math.max(0, 1 - pos * .18);
         c.setAttribute("aria-hidden", !fan && pos > 0);
       });
@@ -104,7 +105,13 @@
       if (e.target.closest(".more")) { openProject(track, i); return; }
       if (fan) { order = [i, ...order.filter(o => o !== i)]; setFan(false); }
       else if (order[0] === i) next();
+      else { while (order[0] !== i) order.push(order.shift()); lay(); }   // a card peeking from behind: bring it to the front
     }));
+    // hovering a card that peeks out from behind slides it out a little, to show it can be clicked
+    cards.forEach((c, i) => {
+      c.addEventListener("pointerenter", () => { if (!fan && order[0] !== i) c.style.setProperty("--peek", "10px"); });
+      c.addEventListener("pointerleave", () => c.style.removeProperty("--peek"));
+    });
     // 3D tilt: only the card on top of a closed stack follows the pointer (never in the spread-out view)
     if (canTilt) cards.forEach((c, i) => {
       c.addEventListener("pointermove", e => {
