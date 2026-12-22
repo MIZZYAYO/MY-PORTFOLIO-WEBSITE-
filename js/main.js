@@ -168,7 +168,7 @@
   ].filter(Boolean);
   $("#about").innerHTML = `
     <div class="about">
-      <div class="photo-frame"><div class="photo">${has(P.photo) ? `<img src="${esc(P.photo)}" alt="${esc(P.firstName)} ${esc(P.lastName)}">` : esc(P.initials)}</div></div>
+      <div class="photo-wrap"><div class="photo-frame"><div class="photo">${has(P.photo) ? `<img src="${esc(P.photo)}" alt="${esc(P.firstName)} ${esc(P.lastName)}">` : esc(P.initials)}</div></div></div>
       <div>
         <h2>About me</h2>
         ${has(P.location) ? `<p class="lede" style="margin-bottom:20px">Based in ${esc(P.location)}</p>` : ""}
@@ -176,6 +176,22 @@
         <div class="stats">${stats.map(([n, l]) => `<div class="stat panel"><b>${esc(n)}</b><span>${l}</span></div>`).join("")}</div>
       </div>
     </div>`;
+
+  // the About photo tilts toward the pointer, like the front project card
+  if (canTilt) {
+    const frame = $(".about .photo-frame");
+    frame.addEventListener("pointermove", e => {
+      const r = frame.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      frame.classList.add("tilting");
+      frame.style.setProperty("--ry", `${((x - .5) * 16).toFixed(2)}deg`);
+      frame.style.setProperty("--rx", `${((.5 - y) * 12).toFixed(2)}deg`);
+    });
+    frame.addEventListener("pointerleave", () => {
+      frame.classList.remove("tilting");
+      ["--rx", "--ry"].forEach(v => frame.style.removeProperty(v));
+    });
+  }
 
   /* ---------- Skills ---------- */
   // Each group is a dropdown: closed it shows a stack of overlapping logos, open it shows every tool.
@@ -289,7 +305,7 @@
     document.querySelectorAll(".sec h2").forEach(h => split(h, 0, 80));
     mark(".sec .lede", "up", 250);
     mark(".track", "up", 200, 180);
-    mark(".about .photo-frame", "left");
+    mark(".about .photo-wrap", "left");
     mark(".about > div:last-child > p", "up", 200, 120);
     mark(".stat", "up", 300, 120);
     mark(".skill-row", "up", 150, 90);
