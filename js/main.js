@@ -410,7 +410,7 @@
     document.body.append(dot, ring);
     document.documentElement.classList.add("has-cursor");
     window.__cursorOn = true;
-    const ease = still ? 1 : 0.18;
+    const ease = still ? 1 : 0.4;   // how quickly the ring catches up with the pointer (1 = instantly)
     let mx = -100, my = -100, rx = -100, ry = -100;
     addEventListener("pointermove", e => {
       mx = e.clientX; my = e.clientY;
