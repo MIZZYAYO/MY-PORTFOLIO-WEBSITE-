@@ -271,3 +271,9 @@ html:not(.has-cursor) .cur-dot,html:not(.has-cursor) .cur-ring{display:none}
 @keyframes reach-bounce{0%{transform:translateY(0)}20%{transform:translateY(-8px)}40%{transform:translateY(0)}58%{transform:translateY(-4px)}76%,100%{transform:translateY(0)}}
 .reach-btn:hover{animation:reach-bounce .8s cubic-bezier(.3,.7,.4,1)}
 @media(prefers-reduced-motion:reduce){.reach-btn:hover{animation:none}}
+/* Contact box buttons: GitHub (solid) turns into a blue-to-pink gradient; LinkedIn and Download CV (outlined) turn sky blue */
+.contact .btn{transition:color .25s,background-color .25s,border-color .25s,box-shadow .25s,background-position .4s}
+.contact .btn:hover{filter:none}
+.contact .btn:not(.ghost){background-image:linear-gradient(110deg,var(--sky) 0 45%,var(--pink));background-size:240% 100%;background-position:0 0}
+.contact .btn:not(.ghost):hover{background-position:100% 0;border-color:var(--pink);color:#02050c;box-shadow:0 0 22px rgba(255,92,138,.35)}
+.contact .btn.ghost:hover{color:var(--sky);border-color:var(--sky);background-color:rgba(143,211,255,.1);box-shadow:0 0 18px rgba(143,211,255,.22)}
