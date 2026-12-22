@@ -382,6 +382,16 @@
     } else start();
   }
 
+  /* ---------- Back to top: appears once you scroll past the intro ---------- */
+  const toTop = $("#toTop");
+  const showTop = () => {
+    const on = scrollY > innerHeight * .8;
+    toTop.classList.toggle("show", on);
+    toTop.tabIndex = on ? 0 : -1;
+  };
+  addEventListener("scroll", showTop, { passive: true }); showTop();
+  toTop.addEventListener("click", () => scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
+
   /* ---------- Active nav link ---------- */
   const navLinks = [...document.querySelectorAll("nav ul a")];
   const spy = new IntersectionObserver(es => es.forEach(e => {

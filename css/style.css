@@ -258,3 +258,12 @@ html:not(.has-cursor) .cur-dot,html:not(.has-cursor) .cur-ring{display:none}
 .w>span{display:inline-block}
 .rv-on [data-split] .w>span{transform:translateY(112%) rotate(5deg);opacity:0;transition-property:transform,opacity;transition-duration:1s,.6s;transition-timing-function:cubic-bezier(.16,1,.3,1)}
 .rv-on [data-split].in .w>span{transform:none;opacity:1}
+/* Back to top */
+.to-top{position:fixed;right:max(24px,env(safe-area-inset-right,0px));bottom:max(24px,env(safe-area-inset-bottom,0px));z-index:30;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;
+  border:1px solid var(--line);background:rgba(7,16,30,.85);color:var(--sky);cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 8px 22px rgba(0,0,0,.45);
+  opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .3s,transform .3s,border-color .25s,background-color .25s}
+.to-top.show{opacity:1;transform:none;pointer-events:auto}
+.to-top:hover{border-color:var(--sky);background:rgba(14,30,52,.95)}
+.to-top svg{transition:transform .25s}
+.to-top:hover svg{transform:translateY(-2px)}
+@media(max-width:600px){.to-top{right:16px;bottom:16px;width:42px;height:42px}}
