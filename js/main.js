@@ -78,7 +78,7 @@
     const cards = [...sec.querySelectorAll(".card")];
     const fanBtn = sec.querySelector(".fan");
     let order = cards.map((_, i) => i), fan = false;
-    const untilt = c => { c.classList.remove("tilting"); ["--rx", "--ry", "--ts"].forEach(v => c.style.removeProperty(v)); };
+    const untilt = c => { c.classList.remove("tilting"); ["--rx", "--ry"].forEach(v => c.style.removeProperty(v)); };
     const lay = () => {
       const n = order.length, mid = (n - 1) / 2;
       const ang = Math.min(9, 40 / Math.max(1, n - 1)), off = Math.min(46, 180 / Math.max(1, n - 1));
@@ -90,7 +90,7 @@
         c.style.transform = fan
           ? `translateX(${(pos - mid) * -off}px) rotate(${(pos - mid) * -ang}deg)`
           : front
-            ? "perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(var(--ts,1))"
+            ? "perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))"
             : `translate(${Math.min(pos, 4) * 12}px,${Math.min(pos, 4) * -12}px) rotate(${Math.min(pos, 4) * 2.5}deg) scale(${1 - Math.min(pos, 4) * .04})`;
         c.style.opacity = fan ? 1 : Math.max(0, 1 - pos * .18);
         c.setAttribute("aria-hidden", !fan && pos > 0);
@@ -114,9 +114,6 @@
         c.classList.add("tilting");
         c.style.setProperty("--ry", `${((x - .5) * 16).toFixed(2)}deg`);
         c.style.setProperty("--rx", `${((.5 - y) * 12).toFixed(2)}deg`);
-        c.style.setProperty("--ts", "1.03");
-        c.style.setProperty("--gx", `${(x * 100).toFixed(1)}%`);
-        c.style.setProperty("--gy", `${(y * 100).toFixed(1)}%`);
       });
       c.addEventListener("pointerleave", () => untilt(c));
     });
