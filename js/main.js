@@ -8,7 +8,8 @@
   const { profile: P, contact: C } = D;
 
   /* ---------- Hero ---------- */
-  $("#logo").innerHTML = `${esc(P.initials)}<span>.</span>`;
+  $("#logo").innerHTML = `<span class="lg-bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="lg-name">${esc(P.lastName)} <b>${esc(P.firstName)}</b><span class="lg-dot">.</span></span>`;
+  $("#logo").setAttribute("aria-label", `${P.lastName} ${P.firstName}, back to top`);
   $("#hero").innerHTML = `
     <div>
       ${P.available ? `<span class="badge"><i></i>Open to opportunities</span>` : ""}
