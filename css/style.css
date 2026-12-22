@@ -18,6 +18,7 @@ nav ul{display:flex;gap:4px;flex-wrap:wrap;list-style:none;margin:0;padding:0}
 nav ul a{display:inline-block;color:var(--mute);text-decoration:none;font-size:15px;padding:6px 12px;border-radius:999px;transition:color .25s,background-color .25s,box-shadow .25s,text-shadow .25s}
 nav ul a.on{color:var(--ink)}
 nav ul a:hover{color:var(--pink);background:rgba(255,92,138,.12);box-shadow:inset 0 0 0 1px rgba(255,92,138,.4),0 0 18px rgba(255,92,138,.18);text-shadow:0 0 12px rgba(255,92,138,.45)}
+nav ul a[href="#about"]:hover,nav ul a[href="#experience"]:hover{color:var(--sky);background:rgba(143,211,255,.12);box-shadow:inset 0 0 0 1px rgba(143,211,255,.4),0 0 18px rgba(143,211,255,.18);text-shadow:0 0 12px rgba(143,211,255,.45)}
 
 /* Buttons */
 .btns{display:flex;gap:12px;flex-wrap:wrap}
